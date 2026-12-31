@@ -1,4 +1,4 @@
-FROM docker.io/library/rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS builder
+FROM docker.io/library/rust:1.101.0-slim-bookworm@sha256:caa025454039d15b7ee1b7b546feda744fd691614fb9a9299c92b33459e0d7de AS builder
 RUN apt-get update && apt-get install -y --no-install-recommends pkg-config cmake ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 ARG CARGO_BUILD_JOBS=1
@@ -16,7 +16,7 @@ RUN cargo clean --release --package open-assets \
     && cargo build --locked --release --bin open-assets \
     && /src/target/release/open-assets --version | grep '^open-assets [0-9]'
 
-FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM docker.io/library/debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client ca-certificates openssl && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 20010 --create-home --shell /bin/sh publisher
 COPY --from=builder /src/target/release/open-assets /usr/local/bin/open-assets
